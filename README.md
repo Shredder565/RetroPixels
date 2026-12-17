@@ -55,7 +55,9 @@ RetroPixels window.
 - **Saves handled for you.** Battery saves are kept automatically; save states with undo; import
   `.sav` / `.srm` files from other emulators. New in 2.45.0: **File > Change saves folder…** puts
   battery saves and save states in any folder you pick (another drive, a synced folder), and offers
-  to copy the saves you already have.
+  to copy the saves you already have. New in 2.48.0: **Game > Import state file into slot** (or
+  **Import file to this slot…** in the Save states window) loads a `.state` file and keeps it in
+  slot 1–4, so F4 brings it back.
 - **Cartridge hardware** emulated in software: SNES Super FX, SA-1, DSP-1/2, Cx4, S-DD1, SPC7110;
   about 120 NES mappers and the Famicom sound chips; Game Boy MBC1–7, HuC1/3, TAMA5; GBA sensor
   carts; Atari 2600 bank-switching including DPC+ and the Supercharger.

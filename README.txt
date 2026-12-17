@@ -15,7 +15,7 @@ backups move over to RetroPixels automatically the first time it starts.
 Put RetroPixels-Native.exe in the same folder as the old RetroConsole.exe so it can
 reuse the "ffmpeg" folder there (otherwise it will offer to download it again).
 
-Version 2.47.0 (the number also shows next to the RetroPixels name in the app).
+Version 2.48.0 (the number also shows next to the RetroPixels name in the app).
 For Windows 10 / 11 (64-bit).
 
 Systems: NES, Super Nintendo, Game Boy / Color, Game Boy Advance, Nintendo 64,
@@ -38,7 +38,7 @@ where Samus is and what she has from the game's memory, so it moves on to the
 next goal by itself. Press F8 again to turn it off.
 
 What's in the download
-- RetroPixels-Native-2.47.0.zip has RetroPixels-Native.exe (no web
+- RetroPixels-Native-2.48.0.zip has RetroPixels-Native.exe (no web
   browser inside, see "RetroPixels Native" below) and VERSION.txt with its
   version number.
 - The engines they play through, each in its own folder. Keep these folders
@@ -265,6 +265,12 @@ Playing classic games
   state was saved).
 - Battery saves (Pokémon, Zelda…) are kept automatically. Under Save states
   you can import a .sav / .srm from another emulator or download yours.
+- Put a save state file in a slot (new in 2.48.0): Game > Import state file
+  into slot > Into slot 1-4, or "Import file to this slot..." under a slot in
+  the Save states window (F6). The file is loaded straight away and kept in
+  that slot, and that slot becomes the one F2 / F4 use, so F4 brings it back
+  any time. If the slot already holds a state, RetroPixels asks first; a file
+  that isn't a save state for this game never replaces a slot.
 - Choose where saves go (new in 2.45.0): File > Change saves folder... puts
   battery saves and save states in any folder you like, such as another
   drive or a cloud-synced folder. RetroPixels offers to copy the saves you
