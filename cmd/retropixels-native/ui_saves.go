@@ -87,14 +87,37 @@ func (s *session) saveSlot(slot int) error {
 		if err := writeFileAtomic(slotPath(s.game.System, s.game.Name, slot), encodeState(s.game.System, st)); err != nil {
 			return err
 		}
-		w, h := s.core.Width(), s.core.Height()
-		if pix := s.core.Screen(); w > 0 && h > 0 && len(pix) >= w*h {
-			if b, err := thumbPNG(pix[:w*h], w, h, s.aspect, thumbHeight); err == nil {
-				writeFileAtomic(slotThumbPath(s.game.System, s.game.Name, slot), b)
-			}
+		if s.thumbSlot == slot+1 {
+			s.thumbSlot = 0
 		}
+		s.writeThumb(slot)
 		return nil
 	})
+}
+
+// writeThumb saves a small picture of what the game shows now as the slot's
+// picture. Game thread.
+func (s *session) writeThumb(slot int) {
+	w, h := s.core.Width(), s.core.Height()
+	if pix := s.core.Screen(); w > 0 && h > 0 && len(pix) >= w*h {
+		if b, err := thumbPNG(pix[:w*h], w, h, s.aspect, thumbHeight); err == nil {
+			writeFileAtomic(slotThumbPath(s.game.System, s.game.Name, slot), b)
+		}
+	}
+}
+
+// pendingThumb: after a state file is imported into a slot, the slot's
+// picture is taken once the game has drawn a frame from it (the picture on
+// screen when the file is loaded may still be the one from before). Game thread.
+func (s *session) pendingThumb() {
+	if s.thumbSlot == 0 || s.failed != nil {
+		return
+	}
+	slot := s.thumbSlot - 1
+	s.thumbSlot = 0
+	if _, err := os.Stat(slotPath(s.game.System, s.game.Name, slot)); err == nil {
+		s.writeThumb(slot)
+	}
 }
 
 // loadSlot loads a slot's state (Undo last load goes back to before it).
@@ -103,7 +126,7 @@ func (s *session) loadSlot(slot int) error {
 		file, err := os.ReadFile(slotPath(s.game.System, s.game.Name, slot))
 		if os.IsNotExist(err) {
 			if slot == 0 {
-				return errors.New("there's no save state for this game yet (F2 saves one)")
+				return errors.New("there's no save state for this game yet (1 saves one)")
 			}
 			return fmt.Errorf("slot %d is empty", slot+1)
 		}
@@ -134,17 +157,55 @@ func (s *session) applyWithUndo(st []byte) error {
 // it's saved to one, as on the web page.
 func (s *session) importState(file []byte) error {
 	return s.call(func() error {
-		st := file
-		if bytes.HasPrefix(file, stateMagic) {
-			var err error
-			if st, err = decodeState(s.game.System, file); err != nil {
-				return err
-			}
-		}
-		if len(st) == 0 {
-			return errors.New("that file is empty")
+		st, err := stateFromFile(s.game.System, file)
+		if err != nil {
+			return err
 		}
 		return s.applyWithUndo(st)
+	})
+}
+
+// stateFromFile: the emulator's state in a save state file: a RetroPixels
+// Native save state (checked to be for this system), or else the bytes as they
+// are (the N64 also takes RetroPixels.exe's).
+func stateFromFile(sys string, file []byte) ([]byte, error) {
+	st := file
+	if bytes.HasPrefix(file, stateMagic) {
+		var err error
+		if st, err = decodeState(sys, file); err != nil {
+			return nil, err
+		}
+	}
+	if len(st) == 0 {
+		return nil, errors.New("that file is empty")
+	}
+	return st, nil
+}
+
+// importToSlot loads a state file from anywhere into the game and keeps it in
+// a slot (replacing what the slot held), so Q brings it back later. The file
+// is only put in the slot once the game has loaded it, so a file that isn't a
+// save state for this game never replaces a good one. Undo last load goes
+// back to where the game was.
+func (s *session) importToSlot(slot int, file []byte) error {
+	if slot < 0 || slot >= slotCount {
+		return fmt.Errorf("there's no slot %d", slot+1)
+	}
+	return s.call(func() error {
+		st, err := stateFromFile(s.game.System, file)
+		if err != nil {
+			return err
+		}
+		if err := s.applyWithUndo(st); err != nil {
+			return err
+		}
+		if err := writeFileAtomic(slotPath(s.game.System, s.game.Name, slot), encodeState(s.game.System, st)); err != nil {
+			return fmt.Errorf("it's loaded, but couldn't be kept in slot %d: %v", slot+1, err)
+		}
+		// the old picture goes now; the new one is taken after the next frame
+		os.Remove(slotThumbPath(s.game.System, s.game.Name, slot))
+		s.thumbSlot = slot + 1
+		return nil
 	})
 }
 

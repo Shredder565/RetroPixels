@@ -52,7 +52,7 @@ func TestN64Wiring(t *testing.T) {
 		t.Errorf("aspect %v", a)
 	}
 
-	// host.js defaults: X / Z / A = A / B / Z, Enter = Start, Q / W = L / R,
+	// host.js defaults: X / Z / A = A / B / Z, Enter = Start, W / E = L / R (Q is load state),
 	// T F G H = D-pad, I J K L = C buttons, arrows = the stick;
 	// Xbox A / X = A / B, LT = Z, Menu = Start, LB / RB = L / R, D-pad = D-pad
 	m := loadMap("n64", nil)
@@ -65,7 +65,7 @@ func TestN64Wiring(t *testing.T) {
 		}
 		return b
 	}
-	for key, name := range map[string]string{"x": "A", "z": "B", "a": "Z", "enter": "Start", "q": "L", "w": "R",
+	for key, name := range map[string]string{"x": "A", "z": "B", "a": "Z", "enter": "Start", "w": "L", "e": "R",
 		"t": "Up", "g": "Down", "f": "Left", "h": "Right", "i": "C-Up", "k": "C-Down", "j": "C-Left", "l": "C-Right",
 		"arrowup": "Stick Up", "arrowdown": "Stick Down", "arrowleft": "Stick Left", "arrowright": "Stick Right"} {
 		if b := in.bits(0, buttons, m, map[string]bool{key: true}, nil, true); b != bit(name) {

@@ -2,9 +2,9 @@ package main
 
 // The Save states window (Game > Save states, F6): the web page's Save
 // states card. Four slots, each with a picture of the game and the time it
-// was saved, Save, Load, Export (the web page's Download) and Delete; Undo
-// last load and Import state file. Clicking a slot's picture makes it the
-// slot F2 and F4 use. The game waits while it is open, as with Controls.
+// was saved, Save, Load, Export (the web page's Download), Delete and Import
+// file to this slot; Undo last load and Import state file. Clicking a slot's
+// picture makes it the slot 1 (save) and Q (load) use. The game waits while it is open, as with Controls.
 
 import (
 	"fmt"
@@ -19,12 +19,13 @@ const (
 	idStUndo    = 2100
 	idStImport  = 2101
 	idStClose   = 2102
+	idStImport0 = 2110 // + slot: Import a state file into that slot
 	stSlotW     = 172
 	stThumbH    = 129
 	stPad       = 14
 	stGap       = 12
 	stTop       = 52
-	stFooterTop = stTop + stThumbH + 30 + 34 + 28 + 14
+	stFooterTop = stTop + stThumbH + 30 + 34 + 34 + 28 + 14
 )
 
 var (
@@ -100,7 +101,7 @@ func (d *statesDialog) build() {
 	cw := 2*stPad + slotCount*stSlotW + (slotCount-1)*stGap
 	d.child("BUTTON", "Import state file…", bsPushButton|wsTabStop, cw-stPad-150, 10, 150, 28, idStImport)
 	d.undo = d.child("BUTTON", "Undo last load", bsPushButton|wsTabStop, cw-stPad-150-8-130, 10, 130, 28, idStUndo)
-	d.child("STATIC", "Click a picture to pick the slot F2 and F4 use.", ssNoPrefix, stPad, 16, cw-2*stPad-300, 22, 0)
+	d.child("STATIC", "Click a picture to pick the slot 1 and Q use.", ssNoPrefix, stPad, 16, cw-2*stPad-300, 22, 0)
 	for i := 0; i < slotCount; i++ {
 		x := slotX(i)
 		y := stTop + stThumbH + 30
@@ -108,8 +109,9 @@ func (d *statesDialog) build() {
 		d.buttons[i][1] = d.child("BUTTON", "Load", bsPushButton|wsTabStop, x+90, y, 82, 28, idStSave0+i*4+1)
 		d.buttons[i][2] = d.child("BUTTON", "Export…", bsPushButton|wsTabStop, x, y+34, 82, 28, idStSave0+i*4+2)
 		d.buttons[i][3] = d.child("BUTTON", "Delete", bsPushButton|wsTabStop, x+90, y+34, 82, 28, idStSave0+i*4+3)
+		d.child("BUTTON", "Import file to this slot…", bsPushButton|wsTabStop, x, y+68, stSlotW, 28, idStImport0+i)
 	}
-	note := "F2 saves to the chosen slot, F4 loads it, F3 picks the next slot. Controller: click and hold the right stick to save, " +
+	note := "1 (or F2) saves to the chosen slot, Q (or F4) loads it, F3 picks the next slot. Controller: click and hold the right stick to save, " +
 		"the left stick to load (a quick click while moving doesn't count), flick the right stick left or right to change slot. The game's own battery saves keep working as normal."
 	d.child("STATIC", note, ssNoPrefix, stPad, stFooterTop, cw-2*stPad-110, 64, 0)
 	d.child("BUTTON", "Close", bsPushButton|wsTabStop, cw-stPad-90, stFooterTop+30, 90, 28, idStClose)
@@ -220,6 +222,9 @@ func (d *statesDialog) command(id int) {
 		d.refresh()
 	case id == idStImport:
 		a.importStateFile(d.hwnd, "")
+		d.refresh()
+	case id >= idStImport0 && id < idStImport0+slotCount:
+		a.importStateToSlot(d.hwnd, id-idStImport0, "")
 		d.refresh()
 	case id >= idStSave0 && id < idStSave0+slotCount*4:
 		i, k := (id-idStSave0)/4, (id-idStSave0)%4

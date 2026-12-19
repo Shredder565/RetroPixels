@@ -148,7 +148,7 @@ func TestAtariSwitchesToggle(t *testing.T) {
 	buttons := systemButtons["atari2600"]
 	in := newInputState()
 	ldiff := uint32(1) << 7
-	press := func(down bool) uint32 { return in.bits(0, buttons, m, map[string]bool{"1": down}, nil, false) }
+	press := func(down bool) uint32 { return in.bits(0, buttons, m, map[string]bool{"2": down}, nil, false) }
 	if press(true)&ldiff == 0 {
 		t.Fatal("first press didn't flip the left difficulty switch")
 	}

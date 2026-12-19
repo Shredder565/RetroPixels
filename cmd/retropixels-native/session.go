@@ -81,6 +81,7 @@ type session struct {
 	lastSRAM  []byte
 	sramAt    time.Time
 	undo      []byte
+	thumbSlot int // slot+1 whose picture is taken after the next frame (importToSlot); game thread
 	rec       *recorder
 	prevPad   PadState
 	rsDownAt  time.Time
@@ -294,6 +295,7 @@ func (s *session) loop() {
 				}
 				if s.failed == nil {
 					s.present()
+					s.pendingThumb()
 				}
 				s.statFrames += frames
 				s.statQueued = q

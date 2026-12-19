@@ -120,6 +120,85 @@ func TestSlotsSaveLoadImport(t *testing.T) {
 	}
 }
 
+// Import state file into slot: the file is loaded, kept in the slot (F4 brings
+// it back), gets a picture once a frame is drawn, and a bad file leaves the
+// slot alone.
+func TestImportStateToSlot(t *testing.T) {
+	s, _, _ := testSession(t)
+	s.start()
+	defer s.stop()
+	time.Sleep(100 * time.Millisecond)
+	s.paused.Store(true)
+	time.Sleep(20 * time.Millisecond)
+	frame := func() []byte {
+		var st []byte
+		s.call(func() error { st, _ = s.core.SaveState(); return nil })
+		return st[:4]
+	}
+	run := func() {
+		s.paused.Store(false)
+		time.Sleep(120 * time.Millisecond)
+		s.paused.Store(true)
+		time.Sleep(20 * time.Millisecond)
+	}
+	if err := s.saveSlot(0); err != nil {
+		t.Fatal(err)
+	}
+	at0 := frame()
+	file, _ := os.ReadFile(slotPath("fake", s.game.Name, 0))
+	outside := filepath.Join(t.TempDir(), "from a friend.state")
+	os.WriteFile(outside, file, 0o644)
+	run()
+	if err := s.saveSlot(1); err != nil {
+		t.Fatal(err)
+	}
+	at1 := frame()
+	if bytes.Equal(at0, at1) {
+		t.Fatal("the game didn't move on")
+	}
+	data, _ := os.ReadFile(outside)
+	if err := s.importToSlot(3, data); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(frame(), at0) {
+		t.Fatal("the imported state didn't load")
+	}
+	if !readSlots("fake", s.game.Name)[3].Used {
+		t.Fatal("the imported state isn't in slot 4")
+	}
+	if _, err := os.Stat(slotThumbPath("fake", s.game.Name, 3)); err == nil {
+		t.Fatal("slot 4 has a picture before a frame was drawn")
+	}
+	run()
+	if pix, _, _ := readThumb(slotThumbPath("fake", s.game.Name, 3)); pix == nil {
+		t.Fatal("slot 4 got no picture after a frame")
+	}
+	// F4 on slot 4 brings it back
+	if err := s.loadSlot(3); err != nil || !bytes.Equal(frame(), at0) {
+		t.Fatalf("loading slot 4: %v", err)
+	}
+	// replacing a slot that holds a state; a raw emulator state works too
+	if err := s.importToSlot(1, file[5+len("fake"):]); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := os.ReadFile(slotPath("fake", s.game.Name, 1))
+	if !bytes.Equal(got, file) {
+		t.Fatal("slot 2 doesn't hold the imported state as a RetroPixels save state")
+	}
+	// another system's state is refused and the slot is left as it was
+	before, _ := os.ReadFile(slotPath("fake", s.game.Name, 1))
+	if err := s.importToSlot(1, encodeState("nes", []byte{1, 2, 3})); err == nil {
+		t.Fatal("imported another system's state")
+	}
+	after, _ := os.ReadFile(slotPath("fake", s.game.Name, 1))
+	if !bytes.Equal(before, after) {
+		t.Fatal("a refused file changed slot 2")
+	}
+	if err := s.importToSlot(4, file); err == nil {
+		t.Fatal("imported into slot 5")
+	}
+}
+
 func TestImportSRAM(t *testing.T) {
 	t.Setenv("RETRO_NATIVE_DIR", t.TempDir())
 	p := sramPath("gb", "Tobu")
@@ -292,5 +371,19 @@ func TestPadSlotHotkeys(t *testing.T) {
 	s2.padHotkeys(p)
 	if len(h2.events) != 0 {
 		t.Fatalf("tilt game: %v", h2.events)
+	}
+}
+
+// 1 and Q are the save / load state keys, so no system's default controls
+// may use them (the game would never see them).
+func TestNoDefaultControlOnStateKeys(t *testing.T) {
+	for sys := range systemButtons {
+		for name, bd := range loadMap(sys, nil) {
+			for _, k := range bd.Keys {
+				if k == "1" || k == "q" {
+					t.Errorf("%s %q is on %q, the save / load state key", sys, name, k)
+				}
+			}
+		}
 	}
 }

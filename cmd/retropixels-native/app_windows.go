@@ -245,8 +245,8 @@ func (a *app) buildMenu() {
 	appendMenu(a.gameMenu, mfString, cmdReset, "&Reset\tCtrl+R")
 	appendMenu(a.gameMenu, mfString, cmdFast, "&Fast forward (hold Tab)")
 	appendMenu(a.gameMenu, mfSeparator, 0, "")
-	appendMenu(a.gameMenu, mfString, cmdSaveState, "&Save state\tF2")
-	appendMenu(a.gameMenu, mfString, cmdLoadState, "&Load state\tF4")
+	appendMenu(a.gameMenu, mfString, cmdSaveState, "&Save state\t1")
+	appendMenu(a.gameMenu, mfString, cmdLoadState, "&Load state\tQ")
 	appendMenu(a.gameMenu, mfString, cmdUndoLoad, "&Undo load\tCtrl+Z")
 	a.uiGameMenu()
 	a.addDipMenu()
@@ -548,6 +548,18 @@ func (a *app) keyDown(m uint32, vk int, lp uintptr) bool {
 	if a.uiKeyDown(vk, repeat) {
 		return true
 	}
+	// 1 saves a state and Q loads it (F2 / F4 still work too). They're kept
+	// from the game: no system's default controls use them any more.
+	if a.sess != nil && (vk == '1' || vk == 'Q') {
+		if !repeat {
+			if vk == '1' {
+				a.command(cmdSaveState)
+			} else {
+				a.command(cmdLoadState)
+			}
+		}
+		return true
+	}
 	if !repeat {
 		switch vk {
 		case vkF2:
@@ -843,7 +855,7 @@ func (a *app) handleEvents() {
 		switch e.name {
 		case "failed":
 			a.xin.stopRumble()
-			messageBox(a.hwnd, "The game stopped: "+e.detail+"\n\nYou can load a save state (F4), reset (Ctrl+R) or open another game.",
+			messageBox(a.hwnd, "The game stopped: "+e.detail+"\n\nYou can load a save state (Q), reset (Ctrl+R) or open another game.",
 				"RetroPixels", mbIconError)
 		case "open": // a game double-clicked while this window was open
 			a.openPath(e.detail)

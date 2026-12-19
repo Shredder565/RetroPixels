@@ -15,7 +15,7 @@ backups move over to RetroPixels automatically the first time it starts.
 Put RetroPixels-Native.exe in the same folder as the old RetroConsole.exe so it can
 reuse the "ffmpeg" folder there (otherwise it will offer to download it again).
 
-Version 2.47.0 (the number also shows next to the RetroPixels name in the app).
+Version 2.49.0 (the number also shows next to the RetroPixels name in the app).
 For Windows 10 / 11 (64-bit).
 
 Systems: NES, Super Nintendo, Game Boy / Color, Game Boy Advance, Nintendo 64,
@@ -38,7 +38,7 @@ where Samus is and what she has from the game's memory, so it moves on to the
 next goal by itself. Press F8 again to turn it off.
 
 What's in the download
-- RetroPixels-Native-2.47.0.zip has RetroPixels-Native.exe (no web
+- RetroPixels-Native-2.49.0.zip has RetroPixels-Native.exe (no web
   browser inside, see "RetroPixels Native" below) and VERSION.txt with its
   version number.
 - The engines they play through, each in its own folder. Keep these folders
@@ -265,6 +265,12 @@ Playing classic games
   state was saved).
 - Battery saves (Pokémon, Zelda…) are kept automatically. Under Save states
   you can import a .sav / .srm from another emulator or download yours.
+- Put a save state file in a slot (new in 2.48.0): Game > Import state file
+  into slot > Into slot 1-4, or "Import file to this slot..." under a slot in
+  the Save states window (F6). The file is loaded straight away and kept in
+  that slot, and that slot becomes the one 1 / Q use, so Q brings it back
+  any time. If the slot already holds a state, RetroPixels asks first; a file
+  that isn't a save state for this game never replaces a slot.
 - Choose where saves go (new in 2.45.0): File > Change saves folder... puts
   battery saves and save states in any folder you like, such as another
   drive or a cloud-synced folder. RetroPixels offers to copy the saves you
@@ -586,17 +592,24 @@ are left where they were).
   still asks once per file type: pick RetroPixels Native and "Always"
   (Options > Open game files with RetroPixels Native explains it). A game
   opened while RetroPixels Native is running goes to that window.
-- Keys (the same as in RetroPixels.exe): arrow keys move. NES: X = A, Z = B,
+- Save states: 1 saves to the chosen slot and Q loads it (since 2.49.0;
+  F2 / F4 still work too). So that no game takes those keys, their old
+  default jobs moved: Q / W = L / R is now W / E (SNES, GBA, N64, Wii U),
+  the Genesis's X / Y / Z are W / E / R, the Atari difficulty switches are
+  2 / 3 (and Colour / B&W 4), Wii U ZL / ZR are 2 / 3, and arcade Start is
+  Enter. Controls you changed yourself are kept, but 1 and Q always save and
+  load.
+- Keys: arrow keys move. NES: X = A, Z = B,
   Enter = Start, Shift = Select. Atari 2600: Z, X or Space = Fire, Enter =
-  Reset, Shift = Select, 1 / 2 = left / right difficulty switch, 3 = Colour /
+  Reset, Shift = Select, 2 / 3 = left / right difficulty switch, 4 = Colour /
   B&W switch. Master System: Z = button 1, X = button 2, Enter = Pause,
   R = console Reset. Game Boy / Color: X = A, Z = B, Enter = Start, Shift =
   Select. Atari 7800: Z = button 1, X = button 2 (one-button games take
-  either), Enter = Pause, Shift = Select, R = Reset, 1 / 2 = difficulty
-  switches. Genesis: A = A, S = B, D = C, Q / W / E = X / Y / Z, Enter =
-  Start, Shift = Mode. Game Boy Advance: X = A, Z = B, Q / W = L / R, Enter =
+  either), Enter = Pause, Shift = Select, R = Reset, 2 / 3 = difficulty
+  switches. Genesis: A = A, S = B, D = C, W / E / R = X / Y / Z, Enter =
+  Start, Shift = Mode. Game Boy Advance: X = A, Z = B, W / E = L / R, Enter =
   Start, Shift = Select. Nintendo 64: X = A, Z = B, A = Z, Enter = Start,
-  Q / W = L / R, arrow keys = analog stick (pushed all the way), T F G H =
+  W / E = L / R, arrow keys = analog stick (pushed all the way), T F G H =
   D-pad, I J K L = C buttons. Change them in Options > Controls... (one set
   per system).
 - Xbox controllers work automatically, up to four (one per player). Xbox A /
@@ -644,7 +657,7 @@ are left where they were).
   previous player (since 2.39.1), and the title bar says who you are when
   the game starts. The keyboard and first controller play as that player
   and the other controllers move round with it. It is remembered per game.
-- Load state (F4, or the controller's left stick click) with nothing saved
+- Load state (Q, or the controller's left stick click) with nothing saved
   in the slot says so in the title bar instead of a popup (since 2.39.1).
 - Arcade machine settings: Game > Machine settings changes the board's DIP
   switches (coins, lives, difficulty and so on). They are kept per game; press
@@ -679,7 +692,7 @@ are left where they were).
   Open game button, your recent games (click one, or use the arrow keys and
   Enter, or the controller's D-pad and A), and a controller check that lights
   up the buttons you press.
-- Save states: four slots per game. F2 saves to the chosen slot, F4 loads it,
+- Save states: four slots per game. 1 (or F2) saves to the chosen slot, Q (or F4) loads it,
   F3 / Shift+F3 picks the next / previous slot (Game > State slot shows
   them with their times); Ctrl+Z undoes the last load. Game > Save states
   (F6) shows all four with a picture of each, and exports, deletes or

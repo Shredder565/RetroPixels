@@ -25,6 +25,7 @@ const (
 	cmdPrevSlot    = 1402
 	cmdImportState = 1403
 	cmdSlot0       = 1410 // ..1413
+	cmdImportSlot0 = 1414 // ..1417: Import state file into slot 1-4
 	cmdSramImport  = 1420
 	cmdSramExport  = 1421
 	cmdSavesFolder = 1422
@@ -72,8 +73,8 @@ type uiState struct {
 	slot     int
 	slotGame string
 
-	slotMenu, battMenu, binMenu, qualMenu, recRecentMenu uintptr
-	recList                                              []string
+	slotMenu, importMenu, battMenu, binMenu, qualMenu, recRecentMenu uintptr
+	recList                                                          []string
 
 	states   *statesDialog
 	seatPick *seatPicker
@@ -127,6 +128,8 @@ func (a *app) uiGameMenu() {
 	appendMenu(a.gameMenu, mfPopup, a.ui.slotMenu, "State sl&ot")
 	appendMenu(a.gameMenu, mfString, cmdStatesWin, "Save s&tates…\tF6")
 	appendMenu(a.gameMenu, mfString, cmdImportState, "&Import state file…")
+	a.ui.importMenu = call(pCreatePopupMenu)
+	appendMenu(a.gameMenu, mfPopup, a.ui.importMenu, "Import state file into slot")
 	appendMenu(a.gameMenu, mfSeparator, 0, "")
 	a.ui.battMenu = call(pCreatePopupMenu)
 	appendMenu(a.ui.battMenu, mfString, cmdSramImport, "&Import battery save…")
@@ -190,6 +193,28 @@ func (a *app) uiPopup(m uintptr) {
 		appendMenu(m, mfString, cmdPrevSlot, "&Previous slot\tShift+F3")
 		enableItem(m, cmdNextSlot, a.sess != nil)
 		enableItem(m, cmdPrevSlot, a.sess != nil)
+	case u.importMenu:
+		for call(pGetMenuItemCount, m) > 0 {
+			call(pDeleteMenu, m, 0, mfByPosition)
+		}
+		var slots [slotCount]slotInfo
+		if s := a.sess; s != nil {
+			slots = readSlots(s.game.System, s.game.Name)
+		}
+		now := time.Now()
+		for i, si := range slots {
+			label := fmt.Sprintf("Into slot &%d…", i+1)
+			if si.Used {
+				label += " (replaces the one saved " + slotTime(si.Time, now) + ")"
+			} else {
+				label += " (empty)"
+			}
+			flags := uint32(mfString)
+			if a.sess == nil {
+				flags |= mfGrayed
+			}
+			appendMenu(m, flags, uintptr(cmdImportSlot0+i), label)
+		}
 	case u.recRecentMenu:
 		for call(pGetMenuItemCount, m) > 0 {
 			call(pDeleteMenu, m, 0, mfByPosition)
@@ -209,8 +234,8 @@ func (a *app) uiUpdateMenus() {
 	s := a.sess
 	on := s != nil
 	slot := a.curSlot()
-	renameItem(a.menu, cmdSaveState, fmt.Sprintf("&Save state (slot %d)\tF2", slot+1))
-	renameItem(a.menu, cmdLoadState, fmt.Sprintf("&Load state (slot %d)\tF4", slot+1))
+	renameItem(a.menu, cmdSaveState, fmt.Sprintf("&Save state (slot %d)\t1", slot+1))
+	renameItem(a.menu, cmdLoadState, fmt.Sprintf("&Load state (slot %d)\tQ", slot+1))
 	for _, id := range []int{cmdStatesWin, cmdImportState, cmdScreenshot} {
 		enableItem(a.menu, id, on)
 	}
@@ -467,6 +492,49 @@ func (a *app) importStateFile(owner uintptr, path string) {
 	a.showMessage("State file loaded - save it to a slot to keep it (Ctrl+Z undoes it)")
 }
 
+// importStateToSlot: Game > Import state file into slot > Into slot N (and
+// Import… under a slot in the Save states window). The file is loaded, kept
+// in that slot and the slot becomes the one F2 / F4 use, so F4 brings it back.
+func (a *app) importStateToSlot(owner uintptr, slot int, path string) {
+	s := a.sess
+	if s == nil {
+		return
+	}
+	if path == "" {
+		path = fileDialog(owner, false, fmt.Sprintf("Import a state file into slot %d", slot+1), "Save states (*.state)\x00*.state\x00All files\x00*.*", a.settings.LastFolder, "", "")
+		if path == "" {
+			return
+		}
+	}
+	if readSlots(s.game.System, s.game.Name)[slot].Used {
+		if messageBox(owner, fmt.Sprintf("Slot %d already holds a save state. Replace it with %q?", slot+1, filepath.Base(path)),
+			"Import state file", mbYesNo|mbIconWarning) != idYes {
+			return
+		}
+	}
+	st, err := os.Stat(path)
+	if err == nil && st.Size() > 1<<30 {
+		err = fmt.Errorf("it's too big to be a save state")
+	}
+	var data []byte
+	if err == nil {
+		data, err = os.ReadFile(path)
+	}
+	if err == nil {
+		err = s.importToSlot(slot, data)
+	}
+	if err != nil {
+		messageBox(owner, "Couldn't load that file: "+err.Error(), "RetroPixels", mbIconWarning)
+		return
+	}
+	a.curSlot()
+	a.ui.slot = slot
+	a.showMessage(fmt.Sprintf("State file loaded into slot %d - Q loads it again (Ctrl+Z undoes it)", slot+1))
+	if a.ui.states != nil {
+		a.ui.states.refresh()
+	}
+}
+
 // ---------------- battery saves ----------------
 
 // importBattery replaces the game's battery save with a file from another
@@ -569,6 +637,8 @@ func (a *app) uiCommand(id int) {
 		a.setSlot(id - cmdSlot0)
 	case id == cmdImportState && s != nil:
 		a.importStateFile(a.hwnd, "")
+	case id >= cmdImportSlot0 && id < cmdImportSlot0+slotCount && s != nil:
+		a.importStateToSlot(a.hwnd, id-cmdImportSlot0, "")
 	case id == cmdSramImport && s != nil:
 		a.importBattery("")
 	case id == cmdSramExport && s != nil:
@@ -680,10 +750,10 @@ func readmePath() string {
 }
 
 const keysHelp = "Keyboard\n" +
-	"F2\tSave state (to the chosen slot)\n" +
-	"F4\tLoad state\n" +
+	"1 (or F2)\tSave state (to the chosen slot)\n" +
+	"Q (or F4)\tLoad state\n" +
 	"F3 / Shift+F3\tNext / previous save state slot\n" +
-	"F6\tSave states window (all four slots)\n" +
+	"F6\tSave states window (all four slots; Import… under a slot puts a state file in it)\n" +
 	"F7 / Shift+F7\tNext / previous player (arcade games for 3 or 4 players)\n" +
 	"Ctrl+Z\tUndo the last load\n" +
 	"F9\tStart / stop recording\n" +

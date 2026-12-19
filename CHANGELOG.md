@@ -2,6 +2,16 @@
 
 All notable changes to RetroPixels. Newest first.
 
+## [2.49.0] - 2026-12-19
+
+- **1 now saves a state and Q loads it** (to and from the chosen slot), as well as F2 / F4. The Game menu, Keys and shortcuts (F1), the Save states window and the messages show the new keys.
+- So that no game swallows them, the default keyboard controls that used 1 or Q moved one key over: L / R is now **W / E** on the SNES, GBA, N64 and Wii U (was Q / W); the Genesis's X / Y / Z are **W / E / R** (was Q / W / E); the Atari 2600 and 7800 difficulty switches are **2 / 3** and the 2600's Colour / B&W is **4** (was 1 / 2 / 3); Wii U ZL / ZR are **2 / 3** (was 1 / 2); arcade Start is **Enter** (was 1 or Enter). Controls you changed yourself are kept, but 1 and Q always save and load while a game is running. The Xbox controller is unchanged. GameCube / Wii, Wii U (PixelU), DS / 3DS (PixelDS) and MAME windows keep their own keys.
+- A new test makes sure no system's default controls use 1 or Q.
+
+## [2.48.0] - 2026-12-17
+
+- New: **load a save state file into one of the four slots**. **Game > Import state file into slot > Into slot 1–4**, or **Import file to this slot…** under any slot in the Save states window (F6), picks a `.state` file (one you exported, or one from a friend for the same game), loads it straight away and keeps it in that slot. That slot becomes the one F2 / F4 use, so F4 brings the state back any time, and the slot gets its picture as soon as the game draws a frame. If the slot already holds a state, RetroPixels asks before replacing it, and a file that isn't a save state for this system is refused without touching the slot. Ctrl+Z undoes the load. The plain **Import state file…** still loads a file without keeping it. A new test checks the slot, its picture, F4 and that a refused file leaves the slot alone.
+
 ## [2.47.0] - 2026-11-16
 
 - New: **GameCube / Wii > Map controller buttons…**, a button mapping window of RetroPixels' own that replaces the one that went away with PixelU-Wii's Qt window in 2.46.0. No more editing GCPadNew.ini or WiimoteNew.ini by hand.

@@ -4,6 +4,24 @@ RetroPixels change log
 Every version of RetroPixels, newest first. The version you have shows next
 to the RetroPixels name in the app and in VERSION.txt.
 
+RetroPixels 2.49.0  (2026-12-19)
+--------------------------------
+- 1 now saves a state and Q loads it (F2 / F4 still work too).
+- The default keys that used 1 or Q moved: L / R is now W / E (SNES, GBA,
+  N64, Wii U), Genesis X / Y / Z are W / E / R, the Atari difficulty
+  switches are 2 / 3 (2600 Colour / B&W is 4), Wii U ZL / ZR are 2 / 3, and
+  arcade Start is Enter. Controls you changed yourself are kept, but 1 and Q
+  always save and load.
+
+RetroPixels 2.48.0  (2026-12-17)
+--------------------------------
+- New: load a save state file into one of the four slots. Game > Import
+  state file into slot > Into slot 1-4, or "Import file to this slot..."
+  under a slot in the Save states window (F6), loads the .state file you
+  pick and keeps it in that slot; that slot becomes the one F2 / F4 use, so
+  F4 brings it back any time. RetroPixels asks before replacing a slot that
+  already holds a state, and a file for another system never touches it.
+
 RetroPixels 2.47.0  (2026-11-16)
 --------------------------------
 - New: GameCube / Wii > Map controller buttons..., RetroPixels' own button
