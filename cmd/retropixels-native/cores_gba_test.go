@@ -11,7 +11,7 @@ import (
 
 func TestGameBoyAdvanceControls(t *testing.T) {
 	m := loadMap("gba", nil)
-	for name, key := range map[string]string{"A": "x", "B": "z", "L": "q", "R": "w", "Select": "shift", "Start": "enter", "Up": "arrowup",
+	for name, key := range map[string]string{"A": "x", "B": "z", "L": "w", "R": "e", "Select": "shift", "Start": "enter", "Up": "arrowup",
 		"Tilt Up": "i", "Tilt Down": "k", "Tilt Left": "j", "Tilt Right": "l", "Turn Left": "j", "Turn Right": "l",
 		"More Sun": "i", "Less Sun": "k"} {
 		if bd := m[name]; len(bd.Keys) != 1 || bd.Keys[0] != key {

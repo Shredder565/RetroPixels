@@ -126,7 +126,7 @@ func (s *session) loadSlot(slot int) error {
 		file, err := os.ReadFile(slotPath(s.game.System, s.game.Name, slot))
 		if os.IsNotExist(err) {
 			if slot == 0 {
-				return errors.New("there's no save state for this game yet (F2 saves one)")
+				return errors.New("there's no save state for this game yet (1 saves one)")
 			}
 			return fmt.Errorf("slot %d is empty", slot+1)
 		}
@@ -183,7 +183,7 @@ func stateFromFile(sys string, file []byte) ([]byte, error) {
 }
 
 // importToSlot loads a state file from anywhere into the game and keeps it in
-// a slot (replacing what the slot held), so F4 brings it back later. The file
+// a slot (replacing what the slot held), so Q brings it back later. The file
 // is only put in the slot once the game has loaded it, so a file that isn't a
 // save state for this game never replaces a good one. Undo last load goes
 // back to where the game was.

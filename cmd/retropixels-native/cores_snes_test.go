@@ -10,7 +10,7 @@ import (
 
 func TestSNESControls(t *testing.T) {
 	m := loadMap("snes", nil)
-	for name, key := range map[string]string{"A": "x", "B": "z", "X": "s", "Y": "a", "L": "q", "R": "w", "Select": "shift", "Start": "enter"} {
+	for name, key := range map[string]string{"A": "x", "B": "z", "X": "s", "Y": "a", "L": "w", "R": "e", "Select": "shift", "Start": "enter"} {
 		if bd := m[name]; len(bd.Keys) != 1 || bd.Keys[0] != key {
 			t.Errorf("%s: keys %v", name, bd.Keys)
 		}

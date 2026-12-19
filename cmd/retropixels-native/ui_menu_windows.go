@@ -234,8 +234,8 @@ func (a *app) uiUpdateMenus() {
 	s := a.sess
 	on := s != nil
 	slot := a.curSlot()
-	renameItem(a.menu, cmdSaveState, fmt.Sprintf("&Save state (slot %d)\tF2", slot+1))
-	renameItem(a.menu, cmdLoadState, fmt.Sprintf("&Load state (slot %d)\tF4", slot+1))
+	renameItem(a.menu, cmdSaveState, fmt.Sprintf("&Save state (slot %d)\t1", slot+1))
+	renameItem(a.menu, cmdLoadState, fmt.Sprintf("&Load state (slot %d)\tQ", slot+1))
 	for _, id := range []int{cmdStatesWin, cmdImportState, cmdScreenshot} {
 		enableItem(a.menu, id, on)
 	}
@@ -529,7 +529,7 @@ func (a *app) importStateToSlot(owner uintptr, slot int, path string) {
 	}
 	a.curSlot()
 	a.ui.slot = slot
-	a.showMessage(fmt.Sprintf("State file loaded into slot %d - F4 loads it again (Ctrl+Z undoes it)", slot+1))
+	a.showMessage(fmt.Sprintf("State file loaded into slot %d - Q loads it again (Ctrl+Z undoes it)", slot+1))
 	if a.ui.states != nil {
 		a.ui.states.refresh()
 	}
@@ -750,8 +750,8 @@ func readmePath() string {
 }
 
 const keysHelp = "Keyboard\n" +
-	"F2\tSave state (to the chosen slot)\n" +
-	"F4\tLoad state\n" +
+	"1 (or F2)\tSave state (to the chosen slot)\n" +
+	"Q (or F4)\tLoad state\n" +
 	"F3 / Shift+F3\tNext / previous save state slot\n" +
 	"F6\tSave states window (all four slots; Import… under a slot puts a state file in it)\n" +
 	"F7 / Shift+F7\tNext / previous player (arcade games for 3 or 4 players)\n" +

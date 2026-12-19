@@ -373,3 +373,17 @@ func TestPadSlotHotkeys(t *testing.T) {
 		t.Fatalf("tilt game: %v", h2.events)
 	}
 }
+
+// 1 and Q are the save / load state keys, so no system's default controls
+// may use them (the game would never see them).
+func TestNoDefaultControlOnStateKeys(t *testing.T) {
+	for sys := range systemButtons {
+		for name, bd := range loadMap(sys, nil) {
+			for _, k := range bd.Keys {
+				if k == "1" || k == "q" {
+					t.Errorf("%s %q is on %q, the save / load state key", sys, name, k)
+				}
+			}
+		}
+	}
+}

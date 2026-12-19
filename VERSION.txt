@@ -1,2 +1,2 @@
-RetroPixels 2.48.0
-Released 2026-12-17
+RetroPixels 2.49.0
+Released 2026-12-19

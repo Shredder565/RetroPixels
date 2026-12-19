@@ -40,7 +40,7 @@ var DefaultMaps = map[string]ControlMap{
 	// Nintendo-style: Xbox A (bottom) = B, Xbox B (right) = A, like the original pads.
 	"nes": {"A": B([]int{1}, "x"), "B": B([]int{0}, "z"), "Select": B([]int{8}, "shift"), "Start": B([]int{9}, "enter")},
 	"atari2600": {"Fire": B([]int{0, 1}, "z", "x", " "), "Reset": B([]int{9}, "enter"), "Select": B([]int{8}, "shift"),
-		"Left difficulty": TG([]int{4}, "1"), "Right difficulty": TG([]int{5}, "2"), "Color / B&W": TG([]int{3}, "3")},
+		"Left difficulty": TG([]int{4}, "2"), "Right difficulty": TG([]int{5}, "3"), "Color / B&W": TG([]int{3}, "4")},
 }
 
 // SystemButtons: each system's buttons in the core's bit order (Info().Buttons),
